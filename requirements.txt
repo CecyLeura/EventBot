@@ -16,3 +16,7 @@ Pillow>=10,<13
 
 # Visualizacion
 matplotlib>=3.7,<4
+
+streamlit>=1.40,<2
+flask>=3.1,<4
+requests>=2.32,<3
