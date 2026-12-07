@@ -100,7 +100,23 @@ class EventBot:
         if not mensaje.strip():
             return "Por favor, escribe una consulta."
 
-        analisis = self.detector.analizar(mensaje)
+        # Mantener el contexto de una consulta de disponibilidad
+        fecha_detectada = self.detector.extraer_fecha(mensaje)
+
+        texto_analisis = mensaje
+
+        if (
+            self.contexto.get("esperando_fecha", False)
+            and fecha_detectada
+        ):
+            texto_analisis = "disponibilidad " + mensaje
+
+        analisis = self.detector.analizar(texto_analisis)
+
+        self.contexto["esperando_fecha"] = (
+            analisis["intencion"] == "disponibilidad"
+            and not analisis["entidades"].get("fecha")
+        )
 
         # Obtener entidades detectadas
         entidades = analisis["entidades"]
@@ -119,7 +135,7 @@ class EventBot:
         # Detectar todas las intenciones del mensaje
         intenciones = (
             self.detector.detectar_intenciones_multiples(
-                mensaje
+                texto_analisis
             )
         )
 
@@ -187,7 +203,7 @@ class EventBot:
 
         respuesta = (
             f"Según el análisis de la fotografía, "
-            f"el evento parece ser una {nombres[categoria]} "
+            f"el evento parece ser {'una' if categoria in ('boda', 'xv_anos') else 'un'} {nombres[categoria]} "
             f"(puntuación del modelo: {confianza:.1%}). "
             f"Esta clasificación es orientativa."
         )
