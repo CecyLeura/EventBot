@@ -7,3 +7,6 @@ modelos/*.h5
 data/imagenes/
 .env
 .env.*
+
+!modelos/clasificador_intenciones_v2.joblib
+!modelos/efficientnetb0_mejor.keras
